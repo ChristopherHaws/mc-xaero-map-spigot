@@ -3,6 +3,7 @@ package dev.chaws.xaero.map.spigot;
 import com.google.common.io.ByteStreams;
 import org.bstats.bukkit.Metrics;
 import org.bukkit.entity.Player;
+import org.bukkit.World;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
@@ -23,12 +24,10 @@ public class XaeroMapPlugin extends JavaPlugin implements Listener {
 
 	public static Logger log;
 
-	private int serverLevelId;
 
 	@Override
 	public void onEnable() {
 		log = getLogger();
-		this.serverLevelId = this.initializeServerLevelId();
 
 		this.getServer().getMessenger().registerOutgoingPluginChannel(this, worldmapChannel);
 		this.getServer().getMessenger().registerOutgoingPluginChannel(this, minimapChannel);
@@ -67,14 +66,14 @@ public class XaeroMapPlugin extends JavaPlugin implements Listener {
 	private void sendPlayerWorldId(Player player, String channel) {
 		var bytes = ByteStreams.newDataOutput();
 		bytes.writeByte(0);
-		bytes.writeInt(this.serverLevelId);
+		bytes.writeInt(this.initializeWorldLevelId(player.getWorld()));
 
 		player.sendPluginMessage(this, channel, bytes.toByteArray());
 	}
 
-	private int initializeServerLevelId() {
+	private int initializeWorldLevelId(World world) {
 		try {
-			var worldFolder = getServer().getWorldContainer().getCanonicalPath();
+			var worldFolder = world.getWorldFolder().getCanonicalPath();
 			var xaeromapFile = new File(worldFolder + File.separator + "xaeromap.txt");
 			if (!xaeromapFile.exists()) {
 				try {
